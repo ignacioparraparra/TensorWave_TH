@@ -1,8 +1,8 @@
 import Bottleneck from "bottleneck";
 
 const limiter = new Bottleneck({
-    minTime: 500,
-    maxConcurrent: 2
+    minTime: 1000,
+    maxConcurrent: 1
 });
 
 export async function alphaFetch(

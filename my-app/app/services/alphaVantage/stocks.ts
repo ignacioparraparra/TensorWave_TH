@@ -139,7 +139,7 @@ export async function getStockSummary(ticker: string): Promise<StockSummary> {
     };
 }
 
-export async function getMarketOverview(): Promise<StockSummary[]> {
+export async function getMarketOverview(): Promise<StockDetails[]> {
     "use cache: remote";
 
     cacheLife({
@@ -150,7 +150,7 @@ export async function getMarketOverview(): Promise<StockSummary[]> {
 
     return Promise.all(
         FEATURED_TICKERS.map(
-            ticker => getStockSummary(ticker)
+            ticker => getStockDetails(ticker)
         )
     );
 }
