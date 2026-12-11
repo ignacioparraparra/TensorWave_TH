@@ -14,7 +14,7 @@ export default function TimeframeSelector({
     onSelect
 }: TimeframeSelectorProps) {
     return (
-        <div className="flex items-center justify-between w-full">
+        <div className="grid grid-cols-5 gap-1 w-full shrink-0">
             {TIMEFRAMES.map(timeframe => (
                 <button
                     key={timeframe}
