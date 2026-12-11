@@ -23,7 +23,9 @@ async function StockData({ params }: PageProps) {
     const historicalPrices = stock.historicalPrices
         .map(point => ({
             date: point.date,
-            price: point.close
+            price: point.close,
+            volume: point.volume,
+            changePercent: point.changePercent
         }))
         .sort((a, b) => a.date.localeCompare(b.date));
 

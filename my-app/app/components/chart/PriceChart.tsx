@@ -10,12 +10,22 @@ import {
     Tooltip
 } from "recharts";
 
+import type { TooltipContentProps } from "recharts";
+
 import type { ChartVariant, PricePoint } from "./types";
 
 interface PriceChartProps {
     data: PricePoint[];
     variant?: ChartVariant;
 }
+
+const volumeFormatter = new Intl.NumberFormat("en-US");
+const changeFormatter = new Intl.NumberFormat("en-US", {
+    style: "percent",
+    signDisplay: "exceptZero",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
 
 export default function PriceChart({
     data,
@@ -65,18 +75,55 @@ export default function PriceChart({
                         tickLine={false}
                     />
 
-                    {expanded && (
+                    {expanded ? (
                         <Tooltip
-                            contentStyle={{
-                                backgroundColor: "#171717",
-                                border: "1px solid #616161",
-                                borderRadius: "8px"
+                            content={({ active, payload }: TooltipContentProps) => {
+                                const point: PricePoint | undefined = payload[0]?.payload;
+
+                                if (!active || !point) return null;
+
+                                const { date, price, volume, changePercent } = point;
+
+                                return (
+                                    <div className="rounded-row border border-border-accent bg-secondary px-3 py-2 text-sm text-text-primary">
+                                        <p className="text-text-secondary">{date}</p>
+                                        <dl className="mt-1 grid grid-cols-[auto_auto] gap-x-3 gap-y-1">
+                                            <dt>Price</dt>
+                                            <dd className="text-right">${price.toFixed(2)}</dd>
+                                            <dt>Volume</dt>
+                                            <dd className="text-right">
+                                                {volume !== undefined && Number.isFinite(volume)
+                                                    ? volumeFormatter.format(volume)
+                                                    : "N/A"}
+                                            </dd>
+                                            <dt>Daily change</dt>
+                                            <dd className="text-right">
+                                                {changePercent != null && Number.isFinite(changePercent)
+                                                    ? changeFormatter.format(changePercent / 100)
+                                                    : "N/A"}
+                                            </dd>
+                                        </dl>
+                                    </div>
+                                );
                             }}
-                            labelStyle={{ color: "#adadad" }}
-                            formatter={value => [
-                                `$${Number(value).toFixed(2)}`,
-                                "Price"
-                            ]}
+                        />
+                    ) : (
+                        <Tooltip
+                            content={({ active, payload }: TooltipContentProps) => {
+                                const point: PricePoint | undefined = payload[0]?.payload;
+
+                                if (!active || !point) return null;
+
+                                return (
+                                    <div className="rounded-row border border-border-accent bg-secondary px-3 py-2 text-sm text-text-primary">
+                                        <p className="text-text-secondary">{point.date}</p>
+                                        <dl className="mt-1 grid grid-cols-[auto_auto] gap-x-3">
+                                            <dt>Price</dt>
+                                            <dd className="text-right">${point.price.toFixed(2)}</dd>
+                                        </dl>
+                                    </div>
+                                );
+                            }}
                         />
                     )}
 
