@@ -140,29 +140,32 @@ export async function getStockSummary(ticker: string): Promise<StockSummary> {
 }
 
 export async function getMarketOverview(): Promise<StockSummary[]> {
-    const results = await Promise.allSettled(
+    "use cache: remote";
+
+    cacheLife({
+        stale: 3600,
+        revalidate: 86400,
+        expire: 604800
+    });
+
+    return Promise.all(
         FEATURED_TICKERS.map(
             ticker => getStockSummary(ticker)
         )
     );
-
-    const stocks: StockSummary[] = [];
-
-    results.forEach((result, index) => {
-        if (result.status === "fulfilled") {
-            stocks.push(result.value);
-        } else {
-            console.error(
-                `[FAILED] ${FEATURED_TICKERS[index]}`,
-                result.reason
-            );
-        }
-    });
-
-    return stocks;
 }
 
 export async function getStockDetails(ticker: string): Promise<StockDetails> {
+    "use cache: remote";
+
+    cacheLife({
+        stale: 3600,
+        revalidate: 86400,
+        expire: 604800
+    });
+
+    cacheTag(`stock-details-${ticker}`);
+    
     const [price, overview, logoURL] = await Promise.all([
         getTimeSeriesDailyData(ticker),
         getCompanyOverview(ticker),
