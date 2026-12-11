@@ -1,4 +1,11 @@
-// ticker info container
+// Summarized ticker info for homepage
+export interface StockSummary {
+    ticker: string;
+    price: number;
+    change: number;
+}
+
+// Detailed ticker info
 export interface StockDetails {
     ticker: string;
     name: string;
@@ -8,7 +15,7 @@ export interface StockDetails {
     description: string;
     assetType: string;
     marketCap: number;
-    logoURL_SVG: string;
+    logoURL_SVG: string | null;
     historicalPrices: PriceData[];
     latestPrice: PriceData;
     change: number;

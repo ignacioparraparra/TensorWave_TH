@@ -1,35 +1,66 @@
+import { cacheLife } from "next/cache";
 import { alphaFetch } from "./client";
-import { StockDetails, DailyPrice, PriceData } from "./types";
+import { StockDetails, DailyPrice, PriceData, StockSummary } from "./types";
+import { FEATURED_TICKERS } from "@/config/stocks";
+import { error } from "console";
 
-export async function searchTicker(ticker : string) {
+export async function searchTicker(ticker: string) {
     return alphaFetch({
         function: "SYMBOL_SEARCH",
         keywords: ticker
     });
 }
 
-export async function getTimeSeriesDailyData(ticker : string) {
+export async function getTimeSeriesDailyData(ticker: string) {
+
     return alphaFetch({
         function: "TIME_SERIES_DAILY",
         symbol: ticker
-    })
+    }, 3600)
 }
 
-export async function getCompanyLogo(ticker : string) {
+export async function getCompanyLogo(ticker: string) {
     return alphaFetch({
         function: "COMPANY_LOGO",
         symbol: ticker
-    })
+    }, 604800)
 }
 
-export async function getCompanyOverview(ticker : string) {
+export async function getCompanyOverview(ticker: string) {
     return alphaFetch({
         function: "OVERVIEW",
         symbol: ticker
-    })
+    }, 86400)
 }
 
-export async function getStockDetails(ticker : string) {
+export async function getStockSummary(ticker: string): Promise<StockSummary> {
+
+    const price = await getTimeSeriesDailyData(ticker);
+
+    const timeSeries: Record<string, DailyPrice> =
+        price["Time Series (Daily)"];
+
+    const dates = Object.keys(timeSeries).sort().reverse();
+
+    if (dates.length < 2) {
+        throw new Error(`Insufficient price data for ${ticker}`);
+    }
+
+    const current = Number(timeSeries[dates[0]]["4. close"]);
+    const previous = Number(timeSeries[dates[1]]["4. close"]);
+
+    return {
+        ticker,
+        price: current,
+        change: ((current - previous) / previous) * 100
+    };
+}
+
+export async function getMarketOverview(): Promise<StockSummary[]> {
+    return Promise.all(FEATURED_TICKERS.map(symbol => getStockSummary(symbol)));
+}
+
+export async function getStockDetails(ticker: string): Promise<StockDetails> {
     const price = await getTimeSeriesDailyData(ticker);
     const overview = await getCompanyOverview(ticker);
     const logos = await getCompanyLogo(ticker);
@@ -37,7 +68,7 @@ export async function getStockDetails(ticker : string) {
     const timeSeries: Record<string, DailyPrice> =
         price["Time Series (Daily)"];
 
-    const historicalPrices: PriceData[] = Object.entries(timeSeries)
+    const sortedPrices = Object.entries(timeSeries)
         .map(([date, data]) => ({
             date,
             open: Number(data["1. open"]),
@@ -48,9 +79,26 @@ export async function getStockDetails(ticker : string) {
         }))
         .sort((a, b) => a.date.localeCompare(b.date));
 
-    if (historicalPrices.length < 2) {
-        throw new Error("Insufficient historical data");
-    }
+    const historicalPrices: PriceData[] = sortedPrices.map(
+        (current, index, arr) => {
+            if (index === 0) {
+                return {
+                    ...current,
+                    change: null,
+                    changePercent: null
+                };
+            }
+
+            const previous = arr[index - 1];
+            const change = current.close - previous.close;
+
+            return {
+                ...current,
+                change,
+                changePercent: (change / previous.close) * 100
+            };
+        }
+    );
 
     const latestPrice = historicalPrices[historicalPrices.length - 1];
     const previousPrice = historicalPrices[historicalPrices.length - 2];
@@ -71,7 +119,7 @@ export async function getStockDetails(ticker : string) {
         historicalPrices: historicalPrices,
         latestPrice: latestPrice,
         change: change,
-        changePercent: changePercent 
+        changePercent: changePercent
     }
 
     return stock;

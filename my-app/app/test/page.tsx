@@ -1,11 +1,17 @@
-import { getStockDetails } from "@/app/services/alphaVantage/stocks";
+import { getStockDetails, getMarketOverview } from "@/app/services/alphaVantage/stocks";
+import { Suspense } from "react";
+import { io } from "next/cache";
 
-export const instant = false;
+async function MarketData() {
+    await io();
+    const stocks = await getMarketOverview();
+    return <pre>{JSON.stringify(stocks, null, 2)}</pre>
+}
 
 export default async function TestPage() {
-    const data = await getStockDetails("AMD");
-
-    console.log(data);
-
-    return <pre>{JSON.stringify(data, null, 2)}</pre>;
+    return (
+        <Suspense fallback={<p>Loading market data...</p>}>
+            <MarketData />
+        </Suspense>
+    )
 }
