@@ -24,6 +24,7 @@ export interface StockDetails {
     latestPrice: PriceData;
     change: number;
     changePercent: number;
+    logoUrl?: string;
 }
 
 // Raw Alpha Vantage response

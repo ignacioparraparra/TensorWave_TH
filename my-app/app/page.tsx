@@ -4,16 +4,8 @@ import { io } from "next/cache";
 
 import TickerList from "./components/dashboard/TickerList";
 import MarketHighlights from "./components/dashboard/MarketHighlights";
-import MarketChart from "./components/dashboard/chart/MarketChart";
-
-const mockPrices = Array.from({ length: 366 }, (_, i) => {
-    const date = new Date(Date.UTC(2025, 11, 10 + i));
-
-    return {
-        date: date.toISOString().split("T")[0],
-        price: 380 + i * 0.28 + Math.sin(i * 0.4) * 8
-    };
-});
+import MarketChart from "./components/chart/MarketChart";
+import LoadingIndicator from "./components/shared/LoadingIndicator";
 
 async function MarketData() {
     await io();
@@ -27,37 +19,37 @@ async function MarketData() {
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-[531fr_419fr]
-                        gap-5 w-full max-w-[970px] items-start">
-
+                gap-5 w-full max-w-[970px] items-stretch">
             {/* Left column */}
-            <div className="flex flex-col gap-6">
-            <div className="w-full max-w-[531px]">
-                {latestPrice !== undefined && (
-                    <MarketChart
-                        ticker="SPY"
-                        price={latestPrice}
-                        data={historicalPrices}
-                    />
-                )}
-            </div>
+            <div className="flex flex-col gap-6 min-w-0">
+
+                <MarketChart
+                    ticker="SPY"
+                    price={latestPrice}
+                    data={historicalPrices}
+                    variant="compact"
+                />
+
                 <MarketHighlights stocks={stocks} />
+
             </div>
 
             {/* Right column */}
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
                 <TickerList stocks={stocks} />
             </div>
-
         </div>
     );
 }
 
 export default function HomePage() {
     return (
-        <main className="min-h-screen bg-primary text-text-primary
-                         flex justify-center p-10">
+        <main className="bg-primary text-text-primary
+                 flex justify-center items-start
+                 px-6 pt-6 pb-16">
 
-            <Suspense fallback={<p>Loading market data...</p>}>
+
+            <Suspense fallback={<LoadingIndicator/>}>
                 <MarketData />
             </Suspense>
 

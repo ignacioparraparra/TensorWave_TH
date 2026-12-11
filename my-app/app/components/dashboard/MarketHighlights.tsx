@@ -26,10 +26,12 @@ export default function MarketHighlights({
     );
 
     return (
-        <section className="flex flex-col w-full
-                            bg-primary rounded-card
-                            border-2 border-border-accent
-                            shadow-card">
+<section className="
+    flex flex-col flex-1 w-full
+    bg-primary rounded-card
+    border-2 border-border-accent
+    shadow-card
+">
 
             <h2 className="text-row font-bold tracking-wide p-6
                            border-b-2 border-border-accent">

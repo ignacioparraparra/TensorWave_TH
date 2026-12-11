@@ -9,16 +9,12 @@ export default function TickerList({
     stocks
 }: TickerListProps) {
     return (
-        <section className="
-            w-full
-            max-w-[var(--ticker-list-width)]
-            bg-primary
-            rounded-card
-            border-2
-            border-border-accent
-            shadow-card
-            p-3
-        ">
+<section className="
+    flex-1 w-full
+    bg-primary rounded-card
+    border-2 border-border-accent
+    shadow-card p-3
+">
             <div className="
                 flex
                 items-center

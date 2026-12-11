@@ -18,11 +18,16 @@ export async function getTimeSeriesDailyData(ticker: string, outputsize: "compac
     }, 3600)
 }
 
-export async function getCompanyLogo(ticker: string) {
-    return alphaFetch({
+export async function getCompanyLogo(
+    ticker: string
+): Promise<string | undefined> {
+
+    const data = await alphaFetch({
         function: "COMPANY_LOGO",
         symbol: ticker
-    }, 604800)
+    }, 2592000);
+
+    return data.logo_url_svg || data.logo_url_png || undefined;
 }
 
 export async function getCompanyOverview(ticker: string) {
@@ -82,6 +87,7 @@ export async function getMarketOverview(): Promise<StockSummary[]> {
 export async function getStockDetails(ticker: string): Promise<StockDetails> {
     const price = await getTimeSeriesDailyData(ticker);
     const overview = await getCompanyOverview(ticker);
+    const logoURL = await getCompanyLogo(ticker);
 
     const timeSeries: Record<string, DailyPrice> =
         price["Time Series (Daily)"];
@@ -136,7 +142,8 @@ export async function getStockDetails(ticker: string): Promise<StockDetails> {
         historicalPrices: historicalPrices,
         latestPrice: latestPrice,
         change: change,
-        changePercent: changePercent
+        changePercent: changePercent,
+        logoUrl: logoURL
     }
 
     return stock;

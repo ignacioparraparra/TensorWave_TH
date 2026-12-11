@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CompanyLogo from "../shared/CompanyLogo";
 
 interface TickerRowProps {
     ticker: string;
@@ -14,22 +15,20 @@ export default function TickerRow({
             href={`/stocks/${ticker}`}
             prefetch={false}
             className="
-                flex
-                items-center
-                justify-between
-                h-11
-                w-full
-                px-3
-                rounded-row
-                text-row
+                flex items-center justify-between
+                h-11 w-full px-3
+                rounded-row text-row
                 text-text-primary
-                hover:bg-hover
-                transition-colors
+                hover:bg-hover transition-colors
             "
         >
-            <span className="font-medium tracking-[0.7px]">
-                {ticker}
-            </span>
+            <div className="flex items-center gap-3">
+
+
+                <span className="font-medium tracking-[0.7px]">
+                    {ticker}
+                </span>
+            </div>
 
             <span className="tabular-nums">
                 ${price.toFixed(2)}
