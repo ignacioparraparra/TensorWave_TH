@@ -1,3 +1,4 @@
 # TensorWave_TH
 
-init commit
+## Description
+Consumes AlphaVantage API to serve historical stock data to users
