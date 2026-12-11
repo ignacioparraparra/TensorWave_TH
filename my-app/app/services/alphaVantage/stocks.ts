@@ -139,20 +139,39 @@ export async function getStockSummary(ticker: string): Promise<StockSummary> {
     };
 }
 
-export async function getMarketOverview(): Promise<StockDetails[]> {
+export async function getMarketOverview(): Promise<StockSummary[]> {
     "use cache: remote";
 
+    const results = await Promise.allSettled(
+        FEATURED_TICKERS.map(ticker => getStockSummary(ticker))
+    );
+
+    const stocks = results.flatMap((result, index) => {
+        if (result.status === "fulfilled") {
+            return [result.value];
+        }
+
+        console.error(
+            `[FAILED] ${FEATURED_TICKERS[index]}`,
+            result.reason
+        );
+
+        return [];
+    });
+
+    if (stocks.length === 0) {
+        throw new Error("No stock data available");
+    }
+
     cacheLife({
-        stale: 3600,
-        revalidate: 86400,
+        stale: 60,
+        revalidate: stocks.length === FEATURED_TICKERS.length
+            ? 86400
+            : 300,
         expire: 604800
     });
 
-    return Promise.all(
-        FEATURED_TICKERS.map(
-            ticker => getStockDetails(ticker)
-        )
-    );
+    return stocks;
 }
 
 export async function getStockDetails(ticker: string): Promise<StockDetails> {

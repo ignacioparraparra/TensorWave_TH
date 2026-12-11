@@ -27,7 +27,7 @@ async function MarketData() {
                     ticker="SPY"
                     price={latestPrice}
                     data={historicalPrices}
-                    variant="expanded"
+                    variant="compact"
                 />
 
                 <MarketHighlights stocks={stocks} />

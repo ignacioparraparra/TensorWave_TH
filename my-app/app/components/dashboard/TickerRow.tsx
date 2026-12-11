@@ -31,7 +31,7 @@ export default function TickerRow({
             </div>
 
             <span className="tabular-nums">
-                ${price.toFixed(2)}
+                {Number.isFinite(price) ? `$${price.toFixed(2)}` : "N/A"}
             </span>
         </Link>
     );
