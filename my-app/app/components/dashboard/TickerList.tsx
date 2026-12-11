@@ -3,10 +3,12 @@ import type { StockSummary } from "@/app/services/alphaVantage/types";
 
 interface TickerListProps {
     stocks: StockSummary[];
+    status: string;
 }
 
 export default function TickerList({
-    stocks
+    stocks,
+    status
 }: TickerListProps) {
     return (
 <section className="
@@ -37,6 +39,9 @@ export default function TickerList({
                     />
                 ))}
             </div>
+            <p role="status" className="px-3 text-sm text-text-secondary">
+                {status && <span className="block pt-2">{status}</span>}
+            </p>
         </section>
     );
 }

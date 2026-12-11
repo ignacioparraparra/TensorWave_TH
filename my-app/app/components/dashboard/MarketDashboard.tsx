@@ -50,6 +50,9 @@ export default function MarketDashboard({ overview, chart }: MarketDashboardProp
         .map(ticker => stocksByTicker.get(ticker))
         .filter((stock): stock is StockSummary => stock !== undefined);
     const unavailable = retry?.missingTickers ?? missingTickers;
+    const status = unavailable.length > 0
+        ? `${retry ? "Unavailable" : "Retrying"}: ${unavailable.join(", ")}`
+        : "";
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-[531fr_419fr] gap-5 w-full max-w-[970px] items-stretch">
@@ -58,15 +61,8 @@ export default function MarketDashboard({ overview, chart }: MarketDashboardProp
                 <MarketHighlights stocks={displayedStocks} />
             </div>
 
-            <div className="flex flex-col gap-2 min-w-0">
-                <TickerList stocks={displayedStocks} />
-                <p role="status" className="text-sm text-text-secondary">
-                    {unavailable.length > 0 && (
-                        retry
-                            ? `Unavailable: ${unavailable.join(", ")}`
-                            : `Retrying: ${unavailable.join(", ")}`
-                    )}
-                </p>
+            <div className="flex flex-col min-w-0">
+                <TickerList stocks={displayedStocks} status={status} />
             </div>
         </div>
     );
