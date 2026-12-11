@@ -6,6 +6,17 @@ import MarketDashboard from "./components/dashboard/MarketDashboard";
 import MarketChart from "./components/chart/MarketChart";
 import LoadingIndicator from "./components/shared/LoadingIndicator";
 
+function DashboardChartStatus({ loading = false }: { loading?: boolean }) {
+    return (
+        <div
+            role={loading ? undefined : "status"}
+            className="grid h-[var(--chart-height)] w-full place-items-center rounded-card border-2 border-border-accent bg-primary p-4 text-center text-text-secondary shadow-card"
+        >
+            {loading ? <LoadingIndicator message="Loading SPY chart..." embedded /> : "SPY chart unavailable"}
+        </div>
+    );
+}
+
 async function DashboardChart() {
     await io();
 
@@ -16,7 +27,7 @@ async function DashboardChart() {
     const latestPrice = historicalPrices.at(-1)?.price;
 
     if (latestPrice === undefined) {
-        return <p className="text-text-secondary">SPY chart unavailable</p>;
+        return <DashboardChartStatus />;
     }
 
     return (
@@ -38,7 +49,7 @@ async function MarketData() {
             key={overview.missingTickers.join(",")}
             overview={overview}
             chart={
-                <Suspense fallback={<LoadingIndicator message="Loading SPY chart..." />}>
+                <Suspense fallback={<DashboardChartStatus loading />}>
                     <DashboardChart />
                 </Suspense>
             }

@@ -42,11 +42,10 @@ export default function MarketChart({
     shadow-card
 
     max-md:p-4
-    max-md:h-auto
 
     ${variant === "expanded"
-        ? "min-h-[480px] max-md:min-h-0"
-        : "h-[var(--chart-height)] max-md:min-h-[336px]"}
+        ? "min-h-[480px] max-md:h-auto max-md:min-h-0"
+        : "h-[var(--chart-height)]"}
 `}>
             <ChartHeader
                 ticker={ticker}

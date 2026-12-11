@@ -2,16 +2,18 @@ import StacknLogo from "../layout/StacknLogo";
 
 interface LoadingIndicatorProps {
     message?: string;
+    embedded?: boolean;
 }
 
 export default function LoadingIndicator({
-    message = "Loading market data..."
+    message = "Loading market data...",
+    embedded = false
 }: LoadingIndicatorProps) {
     return (
         <div
             role="status"
-            className="flex flex-col items-center justify-center
-                       gap-6 w-full min-h-[400px]"
+            className={`flex flex-col items-center justify-center gap-6 w-full
+                ${embedded ? "h-full" : "min-h-[400px]"}`}
         >
             {/* Animated ring and logo */}
             <div className="relative flex items-center
