@@ -1,5 +1,5 @@
 import { alphaFetch } from "./client";
-import { StockDetails, DailyPrice, PriceData, StockSummary, PricePoint } from "./types";
+import type { DailyPrice, MarketOverview, PriceData, PricePoint, StockDetails, StockSummary } from "./types";
 import { FEATURED_TICKERS } from "@/config/stocks";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -148,39 +148,38 @@ export async function getStockSummary(ticker: string): Promise<StockSummary> {
     };
 }
 
-export async function getMarketOverview(): Promise<StockSummary[]> {
-    "use cache: remote";
-
+export async function loadStockSummaries(tickers: string[]): Promise<MarketOverview> {
     const results = await Promise.allSettled(
-        FEATURED_TICKERS.map(ticker => getStockSummary(ticker))
+        tickers.map(ticker => getStockSummary(ticker))
     );
 
+    const missingTickers: string[] = [];
     const stocks = results.flatMap((result, index) => {
         if (result.status === "fulfilled") {
             return [result.value];
         }
 
-        console.error(
-            `[FAILED] ${FEATURED_TICKERS[index]}`,
-            result.reason
-        );
-
+        const ticker = tickers[index];
+        missingTickers.push(ticker);
+        console.error(`[FAILED] ${ticker}`, result.reason);
         return [];
     });
 
-    if (stocks.length === 0) {
-        throw new Error("No stock data available");
-    }
+    return { stocks, missingTickers };
+}
+
+export async function getMarketOverview(): Promise<MarketOverview> {
+    "use cache: remote";
+
+    const overview = await loadStockSummaries(FEATURED_TICKERS);
 
     cacheLife({
         stale: 60,
-        revalidate: stocks.length === FEATURED_TICKERS.length
-            ? 86400
-            : 300,
+        revalidate: overview.missingTickers.length === 0 ? 86400 : 300,
         expire: 604800
     });
 
-    return stocks;
+    return overview;
 }
 
 export async function getStockDetails(ticker: string): Promise<StockDetails> {

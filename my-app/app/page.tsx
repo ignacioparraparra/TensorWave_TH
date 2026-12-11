@@ -2,43 +2,47 @@ import { getHistoricalPrices, getMarketOverview } from "@/app/services/alphaVant
 import { Suspense } from "react";
 import { io } from "next/cache";
 
-import TickerList from "./components/dashboard/TickerList";
-import MarketHighlights from "./components/dashboard/MarketHighlights";
+import MarketDashboard from "./components/dashboard/MarketDashboard";
 import MarketChart from "./components/chart/MarketChart";
 import LoadingIndicator from "./components/shared/LoadingIndicator";
 
-async function MarketData() {
+async function DashboardChart() {
     await io();
 
-    const [stocks, historicalPrices] = await Promise.all([
-        getMarketOverview(),
-        getHistoricalPrices("SPY")
-    ]);
+    const historicalPrices = await getHistoricalPrices("SPY").catch(error => {
+        console.error("Failed to load SPY chart", error);
+        return [];
+    });
+    const latestPrice = historicalPrices.at(-1)?.price;
 
-    const latestPrice = historicalPrices[historicalPrices.length - 1]?.price;
+    if (latestPrice === undefined) {
+        return <p className="text-text-secondary">SPY chart unavailable</p>;
+    }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-[531fr_419fr]
-                gap-5 w-full max-w-[970px] items-stretch">
-            {/* Left column */}
-            <div className="flex flex-col gap-6 min-w-0">
+        <MarketChart
+            ticker="SPY"
+            price={latestPrice}
+            data={historicalPrices}
+            variant="compact"
+        />
+    );
+}
 
-                <MarketChart
-                    ticker="SPY"
-                    price={latestPrice}
-                    data={historicalPrices}
-                    variant="compact"
-                />
+async function MarketData() {
+    await io();
+    const overview = await getMarketOverview();
 
-                <MarketHighlights stocks={stocks} />
-
-            </div>
-
-            {/* Right column */}
-            <div className="flex flex-col min-w-0">
-                <TickerList stocks={stocks} />
-            </div>
-        </div>
+    return (
+        <MarketDashboard
+            key={overview.missingTickers.join(",")}
+            overview={overview}
+            chart={
+                <Suspense fallback={<LoadingIndicator message="Loading SPY chart..." />}>
+                    <DashboardChart />
+                </Suspense>
+            }
+        />
     );
 }
 

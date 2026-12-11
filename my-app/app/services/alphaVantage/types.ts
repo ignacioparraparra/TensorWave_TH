@@ -5,6 +5,11 @@ export interface StockSummary {
     change: number;
 }
 
+export interface MarketOverview {
+    stocks: StockSummary[];
+    missingTickers: string[];
+}
+
 export interface PricePoint {
     date: string;
     price: number;
