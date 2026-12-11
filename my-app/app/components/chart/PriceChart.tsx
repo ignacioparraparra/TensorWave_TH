@@ -26,7 +26,7 @@ export default function PriceChart({
 
     return (
 <div className={`
-    w-full min-w-0
+    w-full h-full min-h-0 min-w-0
     ${expanded
         ? "h-[300px] max-md:h-[220px]"
         : "h-[160px] max-md:h-[120px]"}
