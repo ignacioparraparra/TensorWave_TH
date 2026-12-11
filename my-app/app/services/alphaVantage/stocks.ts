@@ -1,8 +1,6 @@
-import { cacheLife } from "next/cache";
 import { alphaFetch } from "./client";
-import { StockDetails, DailyPrice, PriceData, StockSummary } from "./types";
+import { StockDetails, DailyPrice, PriceData, StockSummary, PricePoint } from "./types";
 import { FEATURED_TICKERS } from "@/config/stocks";
-import { error } from "console";
 
 export async function searchTicker(ticker: string) {
     return alphaFetch({
@@ -11,11 +9,12 @@ export async function searchTicker(ticker: string) {
     });
 }
 
-export async function getTimeSeriesDailyData(ticker: string) {
+export async function getTimeSeriesDailyData(ticker: string, outputsize: "compact" | "full" = "compact") {
 
     return alphaFetch({
         function: "TIME_SERIES_DAILY",
-        symbol: ticker
+        symbol: ticker,
+        outputsize: outputsize
     }, 3600)
 }
 
@@ -31,6 +30,26 @@ export async function getCompanyOverview(ticker: string) {
         function: "OVERVIEW",
         symbol: ticker
     }, 86400)
+}
+
+export async function getHistoricalPrices(
+    ticker: string
+): Promise<PricePoint[]> {
+    const response = await getTimeSeriesDailyData(ticker, "full");
+
+    const timeSeries = response["Time Series (Daily)"];
+
+    if (!timeSeries) {
+        throw new Error(`Missing historical data for ${ticker}`);
+    }
+
+    return Object.keys(timeSeries)
+        .sort()
+        .map(date => ({
+            date: date,
+            price: Number(timeSeries[date]["4. close"])
+        }))
+        .slice(-366)
 }
 
 export async function getStockSummary(ticker: string): Promise<StockSummary> {
@@ -63,7 +82,6 @@ export async function getMarketOverview(): Promise<StockSummary[]> {
 export async function getStockDetails(ticker: string): Promise<StockDetails> {
     const price = await getTimeSeriesDailyData(ticker);
     const overview = await getCompanyOverview(ticker);
-    const logos = await getCompanyLogo(ticker);
 
     const timeSeries: Record<string, DailyPrice> =
         price["Time Series (Daily)"];
@@ -115,7 +133,6 @@ export async function getStockDetails(ticker: string): Promise<StockDetails> {
         description: overview['Description'],
         assetType: overview['AssetType'],
         marketCap: overview['MarketCapitalization'],
-        logoURL_SVG: logos['logo_url_svg'],
         historicalPrices: historicalPrices,
         latestPrice: latestPrice,
         change: change,

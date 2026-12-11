@@ -1,20 +1,38 @@
 import TickerRow from "./TickerRow";
 import type { StockSummary } from "@/app/services/alphaVantage/types";
 
+interface TickerListProps {
+    stocks: StockSummary[];
+}
+
 export default function TickerList({
     stocks
-}: {
-    stocks: StockSummary[];
-}) {
+}: TickerListProps) {
     return (
-        <section className="w-full rounded-[20px] border-2 border-[#616161] p-3">
-
-            <div className="flex justify-between px-3 py-2 text-[#adadad]">
+        <section className="
+            w-full
+            max-w-[var(--ticker-list-width)]
+            bg-primary
+            rounded-card
+            border-2
+            border-border-accent
+            shadow-card
+            p-3
+        ">
+            <div className="
+                flex
+                items-center
+                justify-between
+                px-3
+                h-[34px]
+                text-caption
+                text-text-secondary
+            ">
                 <span>Ticker</span>
                 <span>Price</span>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-px">
                 {stocks.map(stock => (
                     <TickerRow
                         key={stock.ticker}
@@ -23,7 +41,6 @@ export default function TickerList({
                     />
                 ))}
             </div>
-
         </section>
     );
 }

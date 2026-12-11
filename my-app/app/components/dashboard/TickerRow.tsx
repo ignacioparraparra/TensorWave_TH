@@ -1,20 +1,39 @@
 import Link from "next/link";
 
+interface TickerRowProps {
+    ticker: string;
+    price: number;
+}
+
 export default function TickerRow({
     ticker,
     price
-}: {
-    ticker: string;
-    price: number;
-}) {
+}: TickerRowProps) {
     return (
         <Link
             href={`/stocks/${ticker}`}
             prefetch={false}
-            className="flex w-full h-[44px] items-center justify-between rounded-lg px-3 hover:bg-[#262626]"
+            className="
+                flex
+                items-center
+                justify-between
+                h-11
+                w-full
+                px-3
+                rounded-row
+                text-row
+                text-text-primary
+                hover:bg-hover
+                transition-colors
+            "
         >
-            <span>{ticker}</span>
-            <span>${price.toFixed(2)}</span>
+            <span className="font-medium tracking-[0.7px]">
+                {ticker}
+            </span>
+
+            <span className="tabular-nums">
+                ${price.toFixed(2)}
+            </span>
         </Link>
     );
 }
