@@ -1,6 +1,7 @@
 import { alphaFetch } from "./client";
 import { StockDetails, DailyPrice, PriceData, StockSummary, PricePoint } from "./types";
 import { FEATURED_TICKERS } from "@/config/stocks";
+import { cacheLife, cacheTag } from "next/cache";
 
 export async function searchTicker(ticker: string) {
     return alphaFetch({
@@ -9,38 +10,96 @@ export async function searchTicker(ticker: string) {
     });
 }
 
-export async function getTimeSeriesDailyData(ticker: string, outputsize: "compact" | "full" = "compact") {
+export async function getTimeSeriesDailyData(
+    ticker: string
+) {
+    "use cache: remote";
 
-    return alphaFetch({
+    cacheLife({
+        stale: 3600,
+        revalidate: 86400,
+        expire: 604800
+    });
+
+    cacheTag(`stock-prices-${ticker}`);
+
+    const data = await alphaFetch({
         function: "TIME_SERIES_DAILY",
-        symbol: ticker,
-        outputsize: outputsize
-    }, 3600)
+        symbol: ticker.toUpperCase(),
+        outputsize: "full"
+    });
+
+    const timeSeries = data["Time Series (Daily)"];
+
+    if (!timeSeries || typeof timeSeries !== "object") {
+        throw new Error(
+            `Missing time series for ${ticker}`
+        );
+    }
+
+    if (Object.keys(timeSeries).length < 2) {
+        throw new Error(
+            `Insufficient price data for ${ticker}`
+        );
+    }
+
+    return data;
 }
 
 export async function getCompanyLogo(
     ticker: string
 ): Promise<string | undefined> {
+    "use cache: remote";
+
+    cacheLife({
+        stale: 86400,
+        revalidate: 2592000,
+        expire: 7776000
+    });
+
+    cacheTag(`company-logo-${ticker}`);
 
     const data = await alphaFetch({
         function: "COMPANY_LOGO",
-        symbol: ticker
-    }, 2592000);
+        symbol: ticker.toUpperCase()
+    });
 
-    return data.logo_url_svg || data.logo_url_png || undefined;
+    return data.logo_url_svg ||
+           data.logo_url_png ||
+           undefined;
 }
 
-export async function getCompanyOverview(ticker: string) {
-    return alphaFetch({
+export async function getCompanyOverview(
+    ticker: string
+) {
+    "use cache: remote";
+
+    cacheLife({
+        stale: 3600,
+        revalidate: 604800,
+        expire: 2592000
+    });
+
+    cacheTag(`company-overview-${ticker}`);
+
+    const data = await alphaFetch({
         function: "OVERVIEW",
-        symbol: ticker
-    }, 86400)
+        symbol: ticker.toUpperCase()
+    });
+
+    if (!data.Symbol) {
+        throw new Error(
+            `Missing company overview for ${ticker}`
+        );
+    }
+
+    return data;
 }
 
 export async function getHistoricalPrices(
     ticker: string
 ): Promise<PricePoint[]> {
-    const response = await getTimeSeriesDailyData(ticker, "full");
+    const response = await getTimeSeriesDailyData(ticker);
 
     const timeSeries = response["Time Series (Daily)"];
 
@@ -81,13 +140,34 @@ export async function getStockSummary(ticker: string): Promise<StockSummary> {
 }
 
 export async function getMarketOverview(): Promise<StockSummary[]> {
-    return Promise.all(FEATURED_TICKERS.map(symbol => getStockSummary(symbol)));
+    const results = await Promise.allSettled(
+        FEATURED_TICKERS.map(
+            ticker => getStockSummary(ticker)
+        )
+    );
+
+    const stocks: StockSummary[] = [];
+
+    results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
+            stocks.push(result.value);
+        } else {
+            console.error(
+                `[FAILED] ${FEATURED_TICKERS[index]}`,
+                result.reason
+            );
+        }
+    });
+
+    return stocks;
 }
 
 export async function getStockDetails(ticker: string): Promise<StockDetails> {
-    const price = await getTimeSeriesDailyData(ticker);
-    const overview = await getCompanyOverview(ticker);
-    const logoURL = await getCompanyLogo(ticker);
+    const [price, overview, logoURL] = await Promise.all([
+        getTimeSeriesDailyData(ticker),
+        getCompanyOverview(ticker),
+        getCompanyLogo(ticker)
+    ]);
 
     const timeSeries: Record<string, DailyPrice> =
         price["Time Series (Daily)"];

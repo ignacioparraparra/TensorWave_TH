@@ -1,74 +1,59 @@
-import "server-only";
 import Bottleneck from "bottleneck";
 
-/*
-    Alphaventure limits 5 request per second, limiter will decrease flow during
-    loading of homepage to not surpass API limit
-*/
 const limiter = new Bottleneck({
-    minTime: 1000,
-    maxConcurrent: 1
-})
-
-interface CacheEntry {
-    data: any;
-    expiresAt: number;
-}
-
-const cache = new Map<string, CacheEntry>();
-const pending = new Map<string, Promise<any>>();
+    minTime: 500,
+    maxConcurrent: 2
+});
 
 export async function alphaFetch(
-    params: Record<string, string>,
-    revalidate: number = 3600
+    params: Record<string, string>
 ) {
-    const cacheKey = JSON.stringify(
-        Object.entries(params).sort()
-    );
+    const apiKey = process.env.ALPHA_KEY;
+    const baseUrl = process.env.ALPHA_URL;
 
-    // Check the cache before entering the rate limiter
-    const cached = cache.get(cacheKey);
-
-    if (cached && cached.expiresAt > Date.now()) {
-        console.log(`[CACHE HIT] ${params.symbol}`);
-        return cached.data;
+    if (!apiKey || !baseUrl) {
+        throw new Error("Missing Alpha Vantage configuration");
     }
 
-    // Reuse an existing request if one is pending
-    const existing = pending.get(cacheKey);
+    const url = new URL(baseUrl);
 
-    if (existing) {
-        return existing;
+    for (const [key, value] of Object.entries(params)) {
+        url.searchParams.set(key, value);
     }
 
-    const request = limiter.schedule(async () => {
-        console.log(`[CACHE MISS] ${params.symbol}`);
+    url.searchParams.set("apikey", apiKey);
 
-        const url = new URL(process.env.ALPHA_URL!);
+    return limiter.schedule(async () => {
 
-        Object.entries(params).forEach(([key, value]) => {
-            url.searchParams.set(key, value);
-        });
+        console.log(
+            "[ALPHA API REQUEST]",
+            params.function,
+            params.symbol
+        );
 
-        const apiKey = process.env.ALPHA_KEY;
-
-        if (!apiKey) {
-            throw new Error("Missing Alpha Vantage API key");
-        }
-
-        url.searchParams.set("apikey", apiKey);
-
-        const response = await fetch(url.toString(), {
-            cache: "no-store"
-        });
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error(`API error: ${response.status}`);
+            throw new Error(
+                `Alpha Vantage HTTP ${response.status}`
+            );
         }
 
         const data = await response.json();
 
-        if (data["Error Message"] || data["Note"] || data["Information"]) {
+        if (
+            data === null ||
+            typeof data !== "object" ||
+            Array.isArray(data)
+        ) {
+            throw new Error("Invalid Alpha Vantage response");
+        }
+
+        if (
+            data["Error Message"] ||
+            data["Note"] ||
+            data["Information"]
+        ) {
             throw new Error(
                 data["Error Message"] ||
                 data["Note"] ||
@@ -76,20 +61,6 @@ export async function alphaFetch(
             );
         }
 
-        // Only cache successful responses
-        cache.set(cacheKey, {
-            data,
-            expiresAt: Date.now() + revalidate * 1000
-        });
-
         return data;
     });
-
-    pending.set(cacheKey, request);
-
-    try {
-        return await request;
-    } finally {
-        pending.delete(cacheKey);
-    }
 }

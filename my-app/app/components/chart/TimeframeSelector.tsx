@@ -14,7 +14,7 @@ export default function TimeframeSelector({
     onSelect
 }: TimeframeSelectorProps) {
     return (
-<div className="
+        <div className="
     flex items-center justify-between w-full
     max-md:grid max-md:grid-cols-5 max-md:gap-1
     shrink-0
@@ -24,17 +24,17 @@ export default function TimeframeSelector({
                     key={timeframe}
                     onClick={() => onSelect(timeframe)}
                     aria-pressed={selected === timeframe}
-className={`
-    px-4 py-1 rounded-row
-    text-body font-medium
-    cursor-pointer transition-colors
+                    className={`
+                    px-4 py-1 rounded-row
+                    text-body font-medium
+                    cursor-pointer transition-colors
 
-    max-md:px-1
-    max-md:text-sm
+                    max-md:px-1
+                    max-md:text-sm
 
-    ${selected === timeframe
-        ? "bg-hover text-text-primary"
-        : "text-text-secondary hover:bg-hover"}
+                    ${selected === timeframe
+                            ? "bg-hover text-text-primary"
+                            : "text-text-secondary hover:bg-hover"}
 `}
                 >
                     {timeframe}

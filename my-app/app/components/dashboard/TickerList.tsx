@@ -28,7 +28,7 @@ export default function TickerList({
                 <span>Price</span>
             </div>
 
-            <div className="flex flex-col gap-px">
+            <div className="divide-y divide-border-accent/20">
                 {stocks.map(stock => (
                     <TickerRow
                         key={stock.ticker}
