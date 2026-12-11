@@ -24,7 +24,7 @@ export default function StockHeader({
 
             <div className="flex flex-col gap-1 min-w-0">
                 <span className="text-caption text-text-secondary">
-                    {exchange} · {ticker}
+                    {exchange}
                 </span>
 
                 <h1 className="text-2xl md:text-4xl font-bold">
