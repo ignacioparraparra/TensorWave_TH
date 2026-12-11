@@ -21,13 +21,15 @@ export default function TimeframeSelector({
                     onClick={() => onSelect(timeframe)}
                     aria-pressed={selected === timeframe}
                     className={`
-                        px-4 py-1 rounded-row
-                        text-body font-medium
-                        cursor-pointer transition-colors
-                        ${selected === timeframe
+                            min-w-0 px-1 py-2
+                            text-sm md:text-body
+                            rounded-row
+                            font-medium
+                            transition-colors
+                            ${selected === timeframe
                             ? "bg-hover text-text-primary"
                             : "text-text-secondary hover:bg-hover"}
-                    `}
+`}
                 >
                     {timeframe}
                 </button>
