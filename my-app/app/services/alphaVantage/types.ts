@@ -8,6 +8,7 @@ export interface StockSummary {
 export interface PricePoint {
     date: string;
     price: number;
+    changePercent?: number | null;
 }
 
 // Detailed ticker info

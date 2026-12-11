@@ -109,10 +109,19 @@ export async function getHistoricalPrices(
 
     return Object.keys(timeSeries)
         .sort()
-        .map(date => ({
-            date: date,
-            price: Number(timeSeries[date]["4. close"])
-        }))
+        .map((date, index, dates) => {
+            const price = Number(timeSeries[date]["4. close"]);
+            const previous = timeSeries[dates[index - 1]];
+            const previousClose = Number(previous?.["4. close"]);
+
+            return {
+                date,
+                price,
+                changePercent: Number.isFinite(previousClose) && previousClose !== 0
+                    ? ((price - previousClose) / previousClose) * 100
+                    : null
+            };
+        })
         .slice(-366)
 }
 
