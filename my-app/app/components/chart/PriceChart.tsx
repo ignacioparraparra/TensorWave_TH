@@ -25,11 +25,11 @@ export default function PriceChart({
     const expanded = variant === "expanded";
 
     return (
-        <div className={`
-    w-full min-w-0 shrink-0
+<div className={`
+    w-full min-w-0
     ${expanded
-                ? "h-[220px] md:h-[300px]"
-                : "h-[120px] md:h-[140px]"}
+        ? "h-[300px] max-md:h-[220px]"
+        : "h-[160px] max-md:h-[120px]"}
 `}>
 
             <ResponsiveContainer width="100%" height="100%">

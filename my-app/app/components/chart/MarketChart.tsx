@@ -36,16 +36,18 @@ export default function MarketChart({
     return (
 <section className={`
     flex flex-col justify-between gap-4
-    w-full min-w-0
-    p-3 md:p-6
+    w-full min-w-0 p-6
     bg-primary rounded-card
     border-2 border-border-accent
     shadow-card
-    ${variant === "expanded"
-        ? "min-h-[380px] md:min-h-[480px]"
-        : "h-[var(--chart-height)]"}
-`}>
 
+    max-md:p-4
+    max-md:h-auto
+
+    ${variant === "expanded"
+        ? "min-h-[480px] max-md:min-h-0"
+        : "h-[var(--chart-height)] max-md:min-h-[336px]"}
+`}>
             <ChartHeader
                 ticker={ticker}
                 price={price}
