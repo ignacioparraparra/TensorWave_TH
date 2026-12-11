@@ -35,7 +35,7 @@ export default function MarketHighlights({
 
             <h2 className="text-row font-bold tracking-wide p-6
                            border-b-2 border-border-accent">
-                Today's Highlights
+                <span className="text-metallic">Today&apos;s Highlights</span>
             </h2>
 
             <div className="flex flex-col gap-4 p-6">

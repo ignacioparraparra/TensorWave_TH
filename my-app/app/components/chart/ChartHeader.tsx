@@ -32,7 +32,7 @@ export default function ChartHeader({
                 {ticker}
             </span>
 
-            <span className={`font-bold ${
+            <span className={`w-fit font-bold text-metallic ${
                 expanded ? "text-5xl" : "text-display"
             }`}>
                 ${price.toFixed(2)}

@@ -27,7 +27,7 @@ export default function StockHeader({
                     {exchange}
                 </span>
 
-                <h1 className="text-2xl md:text-4xl font-bold">
+                <h1 className="w-fit text-2xl md:text-4xl font-bold text-metallic">
                     {name}
                 </h1>
             </div>
